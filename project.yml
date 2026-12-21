@@ -1,0 +1,100 @@
+name: MeltemiOBD
+options:
+  bundleIdPrefix: uk.co.meltemiapps
+  deploymentTarget: {iOS: "17.0", watchOS: "10.0"}
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+configFiles: {Debug: Config/App.xcconfig, Release: Config/App.xcconfig}
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+
+x-info: &info
+  CFBundleDisplayName: $(APP_DISPLAY_NAME)
+  CFBundleShortVersionString: $(MARKETING_VERSION)
+  CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+  ITSAppUsesNonExemptEncryption: false
+  NSHumanReadableCopyright: "© 2026 Meltemi Apps Ltd. GPL-3.0-or-later."
+
+targets:
+  MeltemiOBD:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - {path: LICENSE, buildPhase: resources}
+    dependencies:
+      - target: MeltemiOBDWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        PRODUCT_NAME: MeltemiOBD
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Config/Info/App.plist
+      properties:
+        <<: *info
+        LSApplicationCategoryType: public.app-category.utilities
+        NSBluetoothAlwaysUsageDescription: "MeltemiOBD talks directly to your Bluetooth LE OBD-II adapter (such as a Vgate iCar Pro) to read live engine data and fault codes. Nothing leaves your iPhone."
+        UILaunchScreen: {UIColorName: LaunchBackground}
+        UIApplicationSceneManifest: {UIApplicationSupportsMultipleScenes: false}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+
+  MeltemiOBDWatch:
+    type: application
+    platform: watchOS
+    sources: [Watch, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).watchkitapp
+        PRODUCT_NAME: MeltemiOBDWatch
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: YES
+    info:
+      path: Config/Info/Watch.plist
+      properties:
+        <<: *info
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(APP_ID)
+
+  MeltemiOBDTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{target: MeltemiOBD}]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests, GENERATE_INFOPLIST_FILE: YES}}
+
+  MeltemiOBDUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: MeltemiOBD}]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests, GENERATE_INFOPLIST_FILE: YES}}
+
+schemes:
+  MeltemiOBD:
+    build:
+      targets: {MeltemiOBD: all, MeltemiOBDTests: [test], MeltemiOBDUITests: [test]}
+    test:
+      targets: [{name: MeltemiOBDTests, parallelizable: false}, {name: MeltemiOBDUITests, parallelizable: false}]
+    archive: {config: Release}
+  MeltemiOBDWatch:
+    build:
+      targets: {MeltemiOBDWatch: all}
+    archive: {config: Release}

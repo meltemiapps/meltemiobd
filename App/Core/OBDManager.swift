@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// MeltemiOBD, © 2026 Meltemi Apps Ltd.
+//
+// Owns the connection (real adapter or Demo), runs the ELM327 start-up and the live polling loop,
+// and reads or clears trouble codes. Everything happens on the device; nothing is sent anywhere else.
+
+import Foundation
+import Observation
+
+enum ConnectionState: Equatable, Sendable {
+    case idle
+    case scanning
+    case connecting(String)
+    case initializing(String)
+    case connected(String)
+    case failed(String)
+
+    var isConnected: Bool { if case .connected = self { true } else { false } }
+
+    var label: String {
+        switch self {
+        case .idle: "Not connected"
+        case .scanning: "Searching…"
+        case .connecting(let name): "Connecting to \(name)…"
+        case .initializing(let name): "Starting \(name)…"
+        case .connected(let name): name
+        case .failed: "Connection failed"
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class OBDManager {
+    private(set) var state: ConnectionState = .idle
+    private(set) var live = LiveData()
+    private(set) var rawReplies: [String: String] = [:]
+    private(set) var activeCodes: [DTC] = []
+    private(set) var pendingCodes: [DTC] = []
+    private(set) var protocolName: String?
+    private(set) var adapterVersion: String?
+    private(set) var console: [ConsoleEntry] = []
+    private(set) var lastFrameMilliseconds: Int?
+    private(set) var discovered: [DiscoveredAdapter] = []
+    private(set) var bluetoothStatus = "Bluetooth not started"
+    private(set) var isReadingCodes = false
+    private(set) var lastError: String?
+    private(set) var isDemo = false
+
+    /// Live polling interval between full cycles.
+    var pollInterval: Duration = .milliseconds(250)
+
+    private var transport: OBDTransport?
+    private var ble: BLELink?
+    private var pollTask: Task<Void, Never>?
+    let demoDevice = DemoELM327()
+    private var lastTick = Date()
+    private var isBusy = false
+
+    init() {
+        AppDefaults.register()
+    }
+
+    var demoThrottle: Double {
+        get { demoDevice.throttle }
+        set { demoDevice.throttle = newValue }
+    }
+
+    var sourceName: String {
+        if case .connected(let name) = state { return name }
+        return "Not connected"
+    }
+
+    // MARK: Demo
+
+    func startDemo() async {
+        stopPolling()
+        ble?.disconnect()
+        isDemo = true
+        await start(with: DemoTransport(device: demoDevice), name: "Demo car")
+    }
+
+    func stopDemo() {
+        guard isDemo else { return }
+        disconnect()
+    }
+
+    // MARK: Bluetooth
+
+    func startScan() {
+        if isDemo { disconnect() }
+        let link = ble ?? makeLink()
+        ble = link
+        discovered = []
+        state = .scanning
+        link.startScan()
+    }
+
+    func stopScan() {
+        ble?.stopScan()
+        if state == .scanning { state = .idle }
+    }
+
+    func connect(to adapter: DiscoveredAdapter) {
+        guard let ble else { return }
+        state = .connecting(adapter.name)
+        ble.connect(adapter.id)
+    }
+
+    func disconnect() {
+        stopPolling()
+        if !isDemo { ble?.disconnect() }
+        transport = nil
+        isDemo = false
+        state = .idle
+        live = LiveData()
+        protocolName = nil
+    }
+
+    private func makeLink() -> BLELink {
+        let link = BLELink()
+        link.onEvent = { [weak self] event in self?.handle(event) }
+        return link
+    }
+
+    private func handle(_ event: BLEEvent) {
+        switch event {
+        case .state(let text, let poweredOn):
+            bluetoothStatus = text
+            if !poweredOn, state == .scanning { state = .failed(text) }
+        case .discovered(let adapter):
+            if let index = discovered.firstIndex(where: { $0.id == adapter.id }) {
+                discovered[index].rssi = adapter.rssi
+            } else {
+                discovered.append(adapter)
+                discovered.sort { ($0.likelyOBD ? 0 : 1, -$0.rssi) < ($1.likelyOBD ? 0 : 1, -$1.rssi) }
+            }
+        case .connected(let name):
+            state = .initializing(name)
+        case .ready(let name):
+            guard let ble else { return }
+            Task { await start(with: ble, name: name) }
+        case .failed(let message):
+            lastError = message
+            state = .failed(message)
+        case .disconnected(let message):
+            stopPolling()
+            transport = nil
+            if let message { lastError = message }
+            state = .idle
+        }
+    }
+
+    // MARK: Session
+
+    private func start(with transport: OBDTransport, name: String) async {
+        self.transport = transport
+        state = .initializing(name)
+        do {
+            let reset = try await command("ATZ", timeout: .seconds(4))
+            adapterVersion = ELM327.lines(reset).last
+            for cmd in ELM327.initSequence.dropFirst() {
+                _ = try await command(cmd, timeout: .seconds(2))
+            }
+            // The first request makes the adapter search for the car's protocol, which can take a few seconds.
+            _ = try? await command("0100", timeout: .seconds(12))
+            protocolName = ELM327.protocolName(try await command("ATDP", timeout: .seconds(2)))
+            state = .connected(name)
+            await readCodes()
+            startPolling()
+        } catch {
+            let message = (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
+            lastError = message
+            state = .failed(message)
+        }
+    }
+
+    /// Sends one command, logs it in the console and records how long the round trip took.
+    @discardableResult
+    func command(_ text: String, timeout: Duration = .seconds(3)) async throws -> String {
+        // One command at a time: the ELM327 is a strict request–reply device.
+        while isBusy { try await Task.sleep(for: .milliseconds(5)) }
+        guard let transport else { throw ELM327.ReplyError.unableToConnect }
+        isBusy = true
+        defer { isBusy = false }
+        log(.sent, text)
+        let started = ContinuousClock.now
+        do {
+            let reply = try await transport.send(text, timeout: timeout)
+            let elapsed = ContinuousClock.now - started
+            let ms = Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
+            lastFrameMilliseconds = ms
+            log(.received, ELM327.lines(reply).joined(separator: " "), ms: ms)
+            return reply
+        } catch {
+            log(.note, (error as? ELM327.ReplyError)?.message ?? error.localizedDescription)
+            throw error
+        }
+    }
+
+    private func log(_ direction: ConsoleEntry.Direction, _ text: String, ms: Int? = nil) {
+        console.append(ConsoleEntry(date: Date(), direction: direction, text: text, milliseconds: ms))
+        if console.count > 400 { console.removeFirst(console.count - 400) }
+    }
+
+    func clearConsole() { console.removeAll() }
+
+    // MARK: Live data
+
+    private func startPolling() {
+        stopPolling()
+        lastTick = Date()
+        pollTask = Task { [weak self] in
+            var cycle = 0
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.pollOnce(includeVoltage: cycle % 4 == 0)
+                cycle += 1
+                try? await Task.sleep(for: self.pollInterval)
+            }
+        }
+    }
+
+    private func stopPolling() {
+        pollTask?.cancel()
+        pollTask = nil
+    }
+
+    func pollOnce(includeVoltage: Bool = true) async {
+        if isDemo {
+            let now = Date()
+            demoDevice.tick(now.timeIntervalSince(lastTick))
+            lastTick = now
+        }
+        for pid in PID.allCases {
+            guard !Task.isCancelled, transport != nil else { return }
+            do {
+                let reply = try await command(pid.command)
+                rawReplies[pid.command] = ELM327.lines(reply).joined(separator: " ")
+                live.set(pid, try pid.parse(reply))
+            } catch ELM327.ReplyError.noData {
+                continue        // this car does not support the PID
+            } catch {
+                lastError = (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
+            }
+        }
+        if includeVoltage, let reply = try? await command("ATRV") {
+            rawReplies["ATRV"] = ELM327.lines(reply).joined(separator: " ")
+            live.batteryVolts = try? ELM327.voltage(reply)
+        }
+    }
+
+    // MARK: Trouble codes
+
+    func readCodes() async {
+        guard transport != nil else { return }
+        isReadingCodes = true
+        defer { isReadingCodes = false }
+        do {
+            let stored = try ELM327.troubleCodes(try await command("03", timeout: .seconds(5)), mode: 0x03)
+            let pending = try ELM327.troubleCodes(try await command("07", timeout: .seconds(5)), mode: 0x07)
+            activeCodes = stored.map { DTC(code: $0, status: .active) }
+            pendingCodes = pending.map { DTC(code: $0, status: .pending) }
+        } catch {
+            lastError = (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
+        }
+    }
+
+    /// Mode 04. Only call after the user confirmed the safety dialog.
+    @discardableResult
+    func clearCodes() async -> Bool {
+        guard transport != nil else { return false }
+        do {
+            let reply = try await command("04", timeout: .seconds(8))
+            try ELM327.checkForError(reply)
+            guard ELM327.lines(reply).contains(where: { $0.hasPrefix("44") }) else { return false }
+            await readCodes()
+            return true
+        } catch {
+            lastError = (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
+            return false
+        }
+    }
+
+    // MARK: Snapshots
+
+    func watchSnapshot(metric: Bool) -> WatchSnapshot {
+        WatchSnapshot(
+            source: state.isConnected ? sourceName : state.label,
+            isConnected: state.isConnected,
+            rpm: live.rpm, coolantC: live.coolantC, batteryVolts: live.batteryVolts,
+            activeDTCs: activeCodes.count, usesMetric: metric, updated: Date()
+        )
+    }
+}

@@ -1,0 +1,811 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1039600579EEE1DECA33A4F0 /* PID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 751D82C4FCE1B7C10355318C /* PID.swift */; };
+		1282E6584F210DB1DE11F12F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 163AAC0C32FFA8ED14FCD002 /* PrivacyInfo.xcprivacy */; };
+		154AE8C70EB79B3ADB5F7D51 /* WatchSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED8E8AACA3E14097CED8444 /* WatchSnapshot.swift */; };
+		18C382EA37544091FCF1CA04 /* MeltemiOBDApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B230F78AAE9B4169BCA4C6F7 /* MeltemiOBDApp.swift */; };
+		21EFA8358542615E3E7066AC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67741E50F30029FA269BFCA1 /* SettingsView.swift */; };
+		2B2E3CD8CCCA3C298B43B53A /* WatchSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED8E8AACA3E14097CED8444 /* WatchSnapshot.swift */; };
+		2B8E1207F6E7C113407895FD /* ExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E0871D412E18C7D4D60793E /* ExportTests.swift */; };
+		309DFECDC719B93CD08B0EFB /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60732B39CE86F707ECDDDB45 /* DashboardView.swift */; };
+		376DFAD88085DBAC3D5E25E6 /* ELM327Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D0211E15FFAB4F0664996B /* ELM327Protocol.swift */; };
+		39271EB1F2D7D5E094285401 /* DTC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9424269F46517EDC4EE13FA7 /* DTC.swift */; };
+		3EFEC66FA0C04163D8A47791 /* ELM327Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE5B40E3E8B02422D1B08D14 /* ELM327Tests.swift */; };
+		43562F799047717BAFEEBB28 /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F12CAF231B5E03B94056B890 /* WatchStore.swift */; };
+		4EA8EBA772E0BA36824C400E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 163AAC0C32FFA8ED14FCD002 /* PrivacyInfo.xcprivacy */; };
+		545522AB2B1AEB788A54F48C /* OBDManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFAE15DA0D266D01C8B0B3D3 /* OBDManager.swift */; };
+		5529F617EFD33FE5166929F3 /* DTCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9155303D1DED181313C4D48A /* DTCTests.swift */; };
+		66499EEC471F2FCAEBEDB027 /* MeltemiOBDUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E5CD7A98296787DBB345FA /* MeltemiOBDUITests.swift */; };
+		6A56E565688A53911CB23FAA /* AppDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50EB27272D5D4FF5C5A4321F /* AppDefaults.swift */; };
+		6E5A0A984D1E228C054509A8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC37E04A8EF7A359E3171722 /* Theme.swift */; };
+		7CC436E7EA4BB93EA38080D3 /* GuideContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C47B9721004B5864D9BD041 /* GuideContent.swift */; };
+		7F794E505C9369EB846C6C66 /* ReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CB7E34D34D198251280E76 /* ReminderTests.swift */; };
+		822925BF8DD23A5255F5A397 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E8E2DCD3E1466E1F33B8D4A /* RootView.swift */; };
+		86AAFB99AF9FD9CA8AFA6375 /* MeltemiOBDWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CACEE8DFAC89FCDAE0E319 /* MeltemiOBDWatchApp.swift */; };
+		8AF1E73805936D3447AD8A80 /* BLELink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 475475814E2A362EE98DDD33 /* BLELink.swift */; };
+		903052F9280649E0D3E74716 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC37E04A8EF7A359E3171722 /* Theme.swift */; };
+		91EC187C094ADF28D28D8F16 /* MeltemiOBDWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A67C9157FDEDADC877A17CD4 /* MeltemiOBDWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		991E2D45553516783A5D5161 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1BCDA21C42C8DC532D1F2BB4 /* Assets.xcassets */; };
+		9DF9370BA3FDC1E9DB2AADD6 /* GuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460BEF8BB90051CC975278C7 /* GuideView.swift */; };
+		A12F9825CBA6046795815AF2 /* OBDTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4771BAFF345E2B56A6FF34 /* OBDTransport.swift */; };
+		B161B04F0AF55EE449F8D0BA /* DiagnosticReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0594A1F06DFEB32A1FD24E71 /* DiagnosticReport.swift */; };
+		B4D2E9E2BCF6357FD5C12CFC /* PhoneConnectivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55D6706518FEB2DF3EFD460B /* PhoneConnectivity.swift */; };
+		BDAB42208E3AD392514C797D /* RemindersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 553B27ED2CD6B62D712E9188 /* RemindersView.swift */; };
+		BECA5A990ED5000D1128B0B9 /* DemoELM327.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2302B2D80C94DB050C73C7B /* DemoELM327.swift */; };
+		C1704E5E3287A88F03D42A9C /* LiveData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA59217E5892CB366F51127 /* LiveData.swift */; };
+		CBD35A5376968BCC0D8917DB /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = C595ADCF1DCD1C00413D6964 /* LICENSE */; };
+		D04DB446179665E2A6C47421 /* FaultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A143B0429305C109761B2600 /* FaultsView.swift */; };
+		E6DCF85A053EAA12D7626C6D /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3295035C5CFCF2E8BA0F842 /* Reminders.swift */; };
+		EDEBB0CEED3E022ACC3235EA /* GaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883D7C8716500ADCED9006A3 /* GaugeView.swift */; };
+		F5874C458CDFFDE904999A0E /* PIDTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58DCE6BFEAE3697DAEB07C4 /* PIDTests.swift */; };
+		F76F4AF84C6562E381EC54C9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 44DF2DF9D41DC917AC850F0F /* Assets.xcassets */; };
+		FF0ABB264F9C4FCE7CE8A663 /* WatchDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80E1AB4DB16730FDE4EB60C1 /* WatchDashboardView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1D6B2C9141F83BBD4B8FE068 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D40EA112169A01EEB42F3F7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 28AC1ED0372E16B9356A15FE;
+			remoteInfo = MeltemiOBD;
+		};
+		5D6682FEF825E69BDFD5BA8B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D40EA112169A01EEB42F3F7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D8350BAC924E0C99D9CD60E7;
+			remoteInfo = MeltemiOBDWatch;
+		};
+		B974DDBCAE3583B89A671A4A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D40EA112169A01EEB42F3F7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 28AC1ED0372E16B9356A15FE;
+			remoteInfo = MeltemiOBD;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C55809A8C038668D26BC2810 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				91EC187C094ADF28D28D8F16 /* MeltemiOBDWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		015A9D6408DA3922A18E7C4F /* MeltemiOBD.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MeltemiOBD.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0594A1F06DFEB32A1FD24E71 /* DiagnosticReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticReport.swift; sourceTree = "<group>"; };
+		14D0211E15FFAB4F0664996B /* ELM327Protocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ELM327Protocol.swift; sourceTree = "<group>"; };
+		163AAC0C32FFA8ED14FCD002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1BCDA21C42C8DC532D1F2BB4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3E0871D412E18C7D4D60793E /* ExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportTests.swift; sourceTree = "<group>"; };
+		44DF2DF9D41DC917AC850F0F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		460BEF8BB90051CC975278C7 /* GuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideView.swift; sourceTree = "<group>"; };
+		46CB7E34D34D198251280E76 /* ReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderTests.swift; sourceTree = "<group>"; };
+		475475814E2A362EE98DDD33 /* BLELink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLELink.swift; sourceTree = "<group>"; };
+		50EB27272D5D4FF5C5A4321F /* AppDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDefaults.swift; sourceTree = "<group>"; };
+		553B27ED2CD6B62D712E9188 /* RemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersView.swift; sourceTree = "<group>"; };
+		55D6706518FEB2DF3EFD460B /* PhoneConnectivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneConnectivity.swift; sourceTree = "<group>"; };
+		5ED8E8AACA3E14097CED8444 /* WatchSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSnapshot.swift; sourceTree = "<group>"; };
+		60732B39CE86F707ECDDDB45 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		62E5CD7A98296787DBB345FA /* MeltemiOBDUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeltemiOBDUITests.swift; sourceTree = "<group>"; };
+		67741E50F30029FA269BFCA1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		6BF88AE5A34F7E607ACDE6C5 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		6C47B9721004B5864D9BD041 /* GuideContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideContent.swift; sourceTree = "<group>"; };
+		751D82C4FCE1B7C10355318C /* PID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PID.swift; sourceTree = "<group>"; };
+		80E1AB4DB16730FDE4EB60C1 /* WatchDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDashboardView.swift; sourceTree = "<group>"; };
+		883D7C8716500ADCED9006A3 /* GaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeView.swift; sourceTree = "<group>"; };
+		9155303D1DED181313C4D48A /* DTCTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DTCTests.swift; sourceTree = "<group>"; };
+		9424269F46517EDC4EE13FA7 /* DTC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DTC.swift; sourceTree = "<group>"; };
+		9E5634045A41CAE4BD726FFD /* MeltemiOBDTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeltemiOBDTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9E8E2DCD3E1466E1F33B8D4A /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A143B0429305C109761B2600 /* FaultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaultsView.swift; sourceTree = "<group>"; };
+		A67C9157FDEDADC877A17CD4 /* MeltemiOBDWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeltemiOBDWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2302B2D80C94DB050C73C7B /* DemoELM327.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoELM327.swift; sourceTree = "<group>"; };
+		B230F78AAE9B4169BCA4C6F7 /* MeltemiOBDApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeltemiOBDApp.swift; sourceTree = "<group>"; };
+		C3295035C5CFCF2E8BA0F842 /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
+		C595ADCF1DCD1C00413D6964 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		CD68FA7A2033932D627178DC /* MeltemiOBDUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeltemiOBDUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D58DCE6BFEAE3697DAEB07C4 /* PIDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIDTests.swift; sourceTree = "<group>"; };
+		DCA59217E5892CB366F51127 /* LiveData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveData.swift; sourceTree = "<group>"; };
+		E3CACEE8DFAC89FCDAE0E319 /* MeltemiOBDWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeltemiOBDWatchApp.swift; sourceTree = "<group>"; };
+		EE5B40E3E8B02422D1B08D14 /* ELM327Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ELM327Tests.swift; sourceTree = "<group>"; };
+		EF4771BAFF345E2B56A6FF34 /* OBDTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDTransport.swift; sourceTree = "<group>"; };
+		F12CAF231B5E03B94056B890 /* WatchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
+		FC37E04A8EF7A359E3171722 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		FFAE15DA0D266D01C8B0B3D3 /* OBDManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDManager.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0CD1B34E0E894B939320CF73 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B230F78AAE9B4169BCA4C6F7 /* MeltemiOBDApp.swift */,
+				63F380B667D6D1ABE099EE8A /* Core */,
+				46C773F554D31868BF4C4461 /* Resources */,
+				3D84C30C9C33B13EF1173118 /* Views */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		205B3FDC5CCBC241D90F7E43 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				44DF2DF9D41DC917AC850F0F /* Assets.xcassets */,
+				E3CACEE8DFAC89FCDAE0E319 /* MeltemiOBDWatchApp.swift */,
+				80E1AB4DB16730FDE4EB60C1 /* WatchDashboardView.swift */,
+				F12CAF231B5E03B94056B890 /* WatchStore.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		228D88602A1D4C91E868E039 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				9155303D1DED181313C4D48A /* DTCTests.swift */,
+				EE5B40E3E8B02422D1B08D14 /* ELM327Tests.swift */,
+				3E0871D412E18C7D4D60793E /* ExportTests.swift */,
+				D58DCE6BFEAE3697DAEB07C4 /* PIDTests.swift */,
+				46CB7E34D34D198251280E76 /* ReminderTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		37D6FFCE5E11812C45C1104E /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				163AAC0C32FFA8ED14FCD002 /* PrivacyInfo.xcprivacy */,
+				FC37E04A8EF7A359E3171722 /* Theme.swift */,
+				5ED8E8AACA3E14097CED8444 /* WatchSnapshot.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		3D84C30C9C33B13EF1173118 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				60732B39CE86F707ECDDDB45 /* DashboardView.swift */,
+				A143B0429305C109761B2600 /* FaultsView.swift */,
+				883D7C8716500ADCED9006A3 /* GaugeView.swift */,
+				460BEF8BB90051CC975278C7 /* GuideView.swift */,
+				553B27ED2CD6B62D712E9188 /* RemindersView.swift */,
+				9E8E2DCD3E1466E1F33B8D4A /* RootView.swift */,
+				67741E50F30029FA269BFCA1 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		4109F8310F1734F519FA2567 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				015A9D6408DA3922A18E7C4F /* MeltemiOBD.app */,
+				9E5634045A41CAE4BD726FFD /* MeltemiOBDTests.xctest */,
+				CD68FA7A2033932D627178DC /* MeltemiOBDUITests.xctest */,
+				A67C9157FDEDADC877A17CD4 /* MeltemiOBDWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4210411D55A421597C1DD6B7 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				62E5CD7A98296787DBB345FA /* MeltemiOBDUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		46C773F554D31868BF4C4461 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				1BCDA21C42C8DC532D1F2BB4 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		63F380B667D6D1ABE099EE8A /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				50EB27272D5D4FF5C5A4321F /* AppDefaults.swift */,
+				475475814E2A362EE98DDD33 /* BLELink.swift */,
+				B2302B2D80C94DB050C73C7B /* DemoELM327.swift */,
+				0594A1F06DFEB32A1FD24E71 /* DiagnosticReport.swift */,
+				9424269F46517EDC4EE13FA7 /* DTC.swift */,
+				14D0211E15FFAB4F0664996B /* ELM327Protocol.swift */,
+				6C47B9721004B5864D9BD041 /* GuideContent.swift */,
+				DCA59217E5892CB366F51127 /* LiveData.swift */,
+				FFAE15DA0D266D01C8B0B3D3 /* OBDManager.swift */,
+				EF4771BAFF345E2B56A6FF34 /* OBDTransport.swift */,
+				55D6706518FEB2DF3EFD460B /* PhoneConnectivity.swift */,
+				751D82C4FCE1B7C10355318C /* PID.swift */,
+				C3295035C5CFCF2E8BA0F842 /* Reminders.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		A9E8FE808A2568ECC3A9F61B /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				6BF88AE5A34F7E607ACDE6C5 /* App.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		E5E26CDBF1370FC7CAC289D5 = {
+			isa = PBXGroup;
+			children = (
+				C595ADCF1DCD1C00413D6964 /* LICENSE */,
+				0CD1B34E0E894B939320CF73 /* App */,
+				A9E8FE808A2568ECC3A9F61B /* Config */,
+				37D6FFCE5E11812C45C1104E /* Shared */,
+				228D88602A1D4C91E868E039 /* Tests */,
+				4210411D55A421597C1DD6B7 /* UITests */,
+				205B3FDC5CCBC241D90F7E43 /* Watch */,
+				4109F8310F1734F519FA2567 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		28AC1ED0372E16B9356A15FE /* MeltemiOBD */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 216D49D0B680280DB2AA771D /* Build configuration list for PBXNativeTarget "MeltemiOBD" */;
+			buildPhases = (
+				1D87AB72F54A1530772AB882 /* Sources */,
+				49AA176717F5AFF2A41326C0 /* Resources */,
+				C55809A8C038668D26BC2810 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B0E064F77CE8FEF0BF42F740 /* PBXTargetDependency */,
+			);
+			name = MeltemiOBD;
+			packageProductDependencies = (
+			);
+			productName = MeltemiOBD;
+			productReference = 015A9D6408DA3922A18E7C4F /* MeltemiOBD.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8EC361202549129D13B3B6AC /* MeltemiOBDUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 21BAF0414F5E06E3219B1AFD /* Build configuration list for PBXNativeTarget "MeltemiOBDUITests" */;
+			buildPhases = (
+				600F4EE34E54B98B31003C23 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A139B2FA6B0F9B329691F0F /* PBXTargetDependency */,
+			);
+			name = MeltemiOBDUITests;
+			packageProductDependencies = (
+			);
+			productName = MeltemiOBDUITests;
+			productReference = CD68FA7A2033932D627178DC /* MeltemiOBDUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		D8350BAC924E0C99D9CD60E7 /* MeltemiOBDWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D18739624B5F8DA4E9140059 /* Build configuration list for PBXNativeTarget "MeltemiOBDWatch" */;
+			buildPhases = (
+				59453AE626D121C50B539B15 /* Sources */,
+				93379B3667F9CFE0C8B42332 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeltemiOBDWatch;
+			packageProductDependencies = (
+			);
+			productName = MeltemiOBDWatch;
+			productReference = A67C9157FDEDADC877A17CD4 /* MeltemiOBDWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E100161D6EB0728D2E49C120 /* MeltemiOBDTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9C20E9A8F4B5DE18F51C9DDF /* Build configuration list for PBXNativeTarget "MeltemiOBDTests" */;
+			buildPhases = (
+				03C0A27E5A9177618F5131AE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B99344EEA94B34153CDC1B9B /* PBXTargetDependency */,
+			);
+			name = MeltemiOBDTests;
+			packageProductDependencies = (
+			);
+			productName = MeltemiOBDTests;
+			productReference = 9E5634045A41CAE4BD726FFD /* MeltemiOBDTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5D40EA112169A01EEB42F3F7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					28AC1ED0372E16B9356A15FE = {
+						ProvisioningStyle = Automatic;
+					};
+					8EC361202549129D13B3B6AC = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 28AC1ED0372E16B9356A15FE;
+					};
+					D8350BAC924E0C99D9CD60E7 = {
+						ProvisioningStyle = Automatic;
+					};
+					E100161D6EB0728D2E49C120 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 26F8678F27EF16854E21F758 /* Build configuration list for PBXProject "MeltemiOBD" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E5E26CDBF1370FC7CAC289D5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4109F8310F1734F519FA2567 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				28AC1ED0372E16B9356A15FE /* MeltemiOBD */,
+				D8350BAC924E0C99D9CD60E7 /* MeltemiOBDWatch */,
+				E100161D6EB0728D2E49C120 /* MeltemiOBDTests */,
+				8EC361202549129D13B3B6AC /* MeltemiOBDUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		49AA176717F5AFF2A41326C0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				991E2D45553516783A5D5161 /* Assets.xcassets in Resources */,
+				CBD35A5376968BCC0D8917DB /* LICENSE in Resources */,
+				4EA8EBA772E0BA36824C400E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		93379B3667F9CFE0C8B42332 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F76F4AF84C6562E381EC54C9 /* Assets.xcassets in Resources */,
+				1282E6584F210DB1DE11F12F /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		03C0A27E5A9177618F5131AE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5529F617EFD33FE5166929F3 /* DTCTests.swift in Sources */,
+				3EFEC66FA0C04163D8A47791 /* ELM327Tests.swift in Sources */,
+				2B8E1207F6E7C113407895FD /* ExportTests.swift in Sources */,
+				F5874C458CDFFDE904999A0E /* PIDTests.swift in Sources */,
+				7F794E505C9369EB846C6C66 /* ReminderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D87AB72F54A1530772AB882 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6A56E565688A53911CB23FAA /* AppDefaults.swift in Sources */,
+				8AF1E73805936D3447AD8A80 /* BLELink.swift in Sources */,
+				39271EB1F2D7D5E094285401 /* DTC.swift in Sources */,
+				309DFECDC719B93CD08B0EFB /* DashboardView.swift in Sources */,
+				BECA5A990ED5000D1128B0B9 /* DemoELM327.swift in Sources */,
+				B161B04F0AF55EE449F8D0BA /* DiagnosticReport.swift in Sources */,
+				376DFAD88085DBAC3D5E25E6 /* ELM327Protocol.swift in Sources */,
+				D04DB446179665E2A6C47421 /* FaultsView.swift in Sources */,
+				EDEBB0CEED3E022ACC3235EA /* GaugeView.swift in Sources */,
+				7CC436E7EA4BB93EA38080D3 /* GuideContent.swift in Sources */,
+				9DF9370BA3FDC1E9DB2AADD6 /* GuideView.swift in Sources */,
+				C1704E5E3287A88F03D42A9C /* LiveData.swift in Sources */,
+				18C382EA37544091FCF1CA04 /* MeltemiOBDApp.swift in Sources */,
+				545522AB2B1AEB788A54F48C /* OBDManager.swift in Sources */,
+				A12F9825CBA6046795815AF2 /* OBDTransport.swift in Sources */,
+				1039600579EEE1DECA33A4F0 /* PID.swift in Sources */,
+				B4D2E9E2BCF6357FD5C12CFC /* PhoneConnectivity.swift in Sources */,
+				E6DCF85A053EAA12D7626C6D /* Reminders.swift in Sources */,
+				BDAB42208E3AD392514C797D /* RemindersView.swift in Sources */,
+				822925BF8DD23A5255F5A397 /* RootView.swift in Sources */,
+				21EFA8358542615E3E7066AC /* SettingsView.swift in Sources */,
+				6E5A0A984D1E228C054509A8 /* Theme.swift in Sources */,
+				154AE8C70EB79B3ADB5F7D51 /* WatchSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		59453AE626D121C50B539B15 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86AAFB99AF9FD9CA8AFA6375 /* MeltemiOBDWatchApp.swift in Sources */,
+				903052F9280649E0D3E74716 /* Theme.swift in Sources */,
+				FF0ABB264F9C4FCE7CE8A663 /* WatchDashboardView.swift in Sources */,
+				2B2E3CD8CCCA3C298B43B53A /* WatchSnapshot.swift in Sources */,
+				43562F799047717BAFEEBB28 /* WatchStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600F4EE34E54B98B31003C23 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				66499EEC471F2FCAEBEDB027 /* MeltemiOBDUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A139B2FA6B0F9B329691F0F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 28AC1ED0372E16B9356A15FE /* MeltemiOBD */;
+			targetProxy = 1D6B2C9141F83BBD4B8FE068 /* PBXContainerItemProxy */;
+		};
+		B0E064F77CE8FEF0BF42F740 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D8350BAC924E0C99D9CD60E7 /* MeltemiOBDWatch */;
+			targetProxy = 5D6682FEF825E69BDFD5BA8B /* PBXContainerItemProxy */;
+		};
+		B99344EEA94B34153CDC1B9B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 28AC1ED0372E16B9356A15FE /* MeltemiOBD */;
+			targetProxy = B974DDBCAE3583B89A671A4A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		40B03CA396151B1E62EF9CE0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/Info/App.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = MeltemiOBD;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4B6FD975E8F9AF637AF02D62 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6BF88AE5A34F7E607ACDE6C5 /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		587FB0AB61256026D8C42CD0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MeltemiOBD.app/MeltemiOBD";
+			};
+			name = Debug;
+		};
+		6D246E3597554163F9EDF2C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MeltemiOBD;
+			};
+			name = Debug;
+		};
+		8532A808915992422FDC0074 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MeltemiOBD.app/MeltemiOBD";
+			};
+			name = Release;
+		};
+		9DDC61CF458ECC44EC13EA22 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Config/Info/Watch.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).watchkitapp";
+				PRODUCT_NAME = MeltemiOBDWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		A70065B0DA782481AD79093D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/Info/App.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = MeltemiOBD;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A7235674C8ECBC9C89FE8E05 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Config/Info/Watch.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).watchkitapp";
+				PRODUCT_NAME = MeltemiOBDWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		CF900ECBA38DEF1A069234FF /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6BF88AE5A34F7E607ACDE6C5 /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		EA75386A8C1595DFCBF1CD83 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MeltemiOBD;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		216D49D0B680280DB2AA771D /* Build configuration list for PBXNativeTarget "MeltemiOBD" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70065B0DA782481AD79093D /* Debug */,
+				40B03CA396151B1E62EF9CE0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		21BAF0414F5E06E3219B1AFD /* Build configuration list for PBXNativeTarget "MeltemiOBDUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6D246E3597554163F9EDF2C3 /* Debug */,
+				EA75386A8C1595DFCBF1CD83 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		26F8678F27EF16854E21F758 /* Build configuration list for PBXProject "MeltemiOBD" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B6FD975E8F9AF637AF02D62 /* Debug */,
+				CF900ECBA38DEF1A069234FF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9C20E9A8F4B5DE18F51C9DDF /* Build configuration list for PBXNativeTarget "MeltemiOBDTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				587FB0AB61256026D8C42CD0 /* Debug */,
+				8532A808915992422FDC0074 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D18739624B5F8DA4E9140059 /* Build configuration list for PBXNativeTarget "MeltemiOBDWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9DDC61CF458ECC44EC13EA22 /* Debug */,
+				A7235674C8ECBC9C89FE8E05 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5D40EA112169A01EEB42F3F7 /* Project object */;
+}
