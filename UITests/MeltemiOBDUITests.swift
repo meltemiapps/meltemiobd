@@ -91,3 +91,41 @@ final class MeltemiOBDUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["shareReportLink"].firstMatch.waitForExistence(timeout: 3))
     }
 }
+
+/// Store screenshots. Runs only when SHOTS_DIR is set (TEST_RUNNER_SHOTS_DIR=… xcodebuild test).
+@MainActor
+final class StoreScreenshots: XCTestCase {
+    func testStoreScreenshots() throws {
+        guard let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] else { throw XCTSkip("SHOTS_DIR not set") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITesting"]
+        app.launch()
+        func shot(_ name: String) {
+            sleep(2)
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
+        func open(_ title: String) {
+            let tab = app.tabBars.buttons[title]
+            if tab.waitForExistence(timeout: 2) { tab.tap() } else { app.descendants(matching: .any)["tab.\(title.lowercased())"].firstMatch.tap() }
+        }
+        let slider = app.sliders["throttleSlider"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 8))
+        slider.adjust(toNormalizedSliderPosition: 0.35)
+        sleep(4)
+        shot("1-dashboard")
+        let pro = app.segmentedControls["levelPicker"].buttons["Pro"]
+        for _ in 0..<3 where !pro.isSelected { pro.tap(); sleep(1) }
+        shot("2-pro")
+        app.segmentedControls["levelPicker"].buttons["Beginner"].tap()
+        open("Faults")
+        let code = app.descendants(matching: .any)["dtc.P0301"].firstMatch
+        XCTAssertTrue(code.waitForExistence(timeout: 8))
+        code.tap()
+        shot("3-faults")
+        open("Reminders")
+        shot("4-reminders")
+        open("Guide")
+        app.buttons["guide.hardware"].tap()
+        shot("5-guide")
+    }
+}

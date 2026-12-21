@@ -1,0 +1,1 @@
+obd,obd2,elm327,diagnostics,fault code,dtc,engine light,car,mot,service,reminder,vgate,bluetooth

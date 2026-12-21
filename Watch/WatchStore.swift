@@ -16,6 +16,10 @@ final class WatchStore: NSObject {
     override init() {
         snapshot = WatchSnapshot.decode(UserDefaults.standard.data(forKey: Self.storageKey)) ?? .placeholder
         super.init()
+        // Sample data for screenshots and demos, only when launched with -DemoSnapshot.
+        if ProcessInfo.processInfo.arguments.contains("-DemoSnapshot") {
+            snapshot = WatchSnapshot(source: "Demo car", isConnected: true, rpm: 2140, coolantC: 89, batteryVolts: 14.1, activeDTCs: 2, usesMetric: true, updated: Date())
+        }
     }
 
     func activate() {

@@ -1,0 +1,25 @@
+1. PURPOSE AND AUDIENCE
+MeltemiOBD is a free, open-source (GNU GPLv3) car diagnostics app for anyone from beginners to mechanics. With a Bluetooth LE OBD-II adapter plugged into a car, it reads and clears engine fault codes and shows live data. It also keeps maintenance reminders (MOT, service, oil and more) and has a guide to adapters, kit, safe use and OBD-II theory.
+
+2. HOW TO TEST WITHOUT AN ADAPTER
+No account or sign-in is needed. On the Dashboard, tap "Try Demo" (or turn on Demo Mode in Settings). Demo Mode simulates a car, so every screen works without hardware.
+1. Dashboard: live gauges from the demo car. Move the Demo throttle slider. Switch Beginner/Pro at the top; Pro shows the protocol and a command console.
+2. Faults: two active codes and one pending code. Tap one for its meaning. "Clear Codes" asks for confirmation and clears them in the demo car.
+3. Reminders: tap + to add one, then Save. The app asks for notification permission the first time. Alarms are local notifications.
+4. Guide: adapters, kit, locations and conditions, theory.
+5. Settings: Demo Mode switch, Bluetooth scan for a real adapter, export of a diagnostic report, privacy policy, support, source code and licence.
+6. Apple Watch: shows the latest readings sent from the iPhone.
+
+3. BLUETOOTH
+Bluetooth is used only to talk to an OBD-II adapter the user chooses. Permission is asked only when the user starts a scan in Settings, never at launch.
+
+4. EXTERNAL SERVICES
+None. No servers of ours, no third-party code, no network requests. Apple frameworks: SwiftUI, CoreBluetooth, UserNotifications, WatchConnectivity.
+
+5. REGIONAL DIFFERENCES
+None. The app works the same in every region offered. China mainland is excluded.
+
+6. THIRD-PARTY MATERIAL
+Product names in the guide are for information only. MeltemiOBD is not affiliated with Vgate, Veepeak, OBDLink or any car maker. All text is our own.
+
+No accounts, no In-App Purchases, no paid features and no user-generated content shared with other users.

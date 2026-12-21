@@ -1,0 +1,30 @@
+Plug a Bluetooth LE OBD-II adapter into your car and see what the engine is telling you. MeltemiOBD reads and clears fault codes, shows live data, and reminds you when the MOT, service and other jobs are due. It suits everyone from first-time owners to seasoned mechanics. It is free, open source and completely private.
+
+FAULT CODES
+Read stored and pending codes, with a plain-English meaning, a severity and a first thing to check for each. Clear them once the fault is fixed, after a clear warning about what that erases.
+
+LIVE DASHBOARD
+Engine speed, road speed, coolant temperature and battery voltage on glass gauges, with a health summary. Switch to Pro for the protocol in use, response times and a command console.
+
+BEGINNER OR PRO
+Beginner keeps it simple and explains every step. Pro adds the details professionals want.
+
+REMINDERS AND ALARMS
+MOT or inspection, service, oil change, brake fluid, coolant, tyre rotation, battery check, or your own. Each one can alarm you days before it is due.
+
+GUIDE
+The best adapters to buy and the ones to avoid, a kit and companion kit list, where to find the port in your car, the right conditions for a reading, safe habits, the theory behind OBD-II, and when to call a professional.
+
+DEMO MODE
+Try everything with a simulated car before your adapter arrives.
+
+APPLE WATCH, IPHONE AND IPAD
+See the engine speed, coolant, battery and fault count on your wrist. The app is designed for both iPhone and iPad.
+
+WORKS WITH
+Adapters that use Bluetooth Low Energy and the ELM327 command set, such as the Vgate iCar Pro BLE 4.0. No pairing in iOS Settings is needed. Classic Bluetooth and Wi-Fi adapters are not supported.
+
+PRIVATE AND OPEN
+No account, no analytics, no adverts, no tracking and no data collection. Your car's data stays on your devices. MeltemiOBD is free software under the GNU GPL version 3.
+
+Never use the app while driving. MeltemiOBD is not affiliated with Vgate or any car maker. It does not replace a professional inspection.
