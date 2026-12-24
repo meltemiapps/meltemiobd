@@ -40,6 +40,8 @@ final class OBDManager {
     private(set) var permanentCodes: [DTC] = []
     /// What the last fault check covered. Nil until codes have been read.
     private(set) var codeScan: CodeScan?
+    /// Raw CAN identifiers of the units that answered the last code read, e.g. ["7E8", "7E9"].
+    private var answeringECUs: [String] = []
     private(set) var protocolName: String?
     private(set) var adapterVersion: String?
     private(set) var console: [ConsoleEntry] = []
@@ -122,6 +124,7 @@ final class OBDManager {
         pendingCodes = []
         permanentCodes = []
         codeScan = nil
+        answeringECUs = []
     }
 
     private func makeLink() -> BLELink {
@@ -354,6 +357,7 @@ final class OBDManager {
             _ = try? await command("ATSH" + functional)
         }
 
+        answeringECUs = modules
         scan.modules = modules.map(ELM327.moduleName)
         if let count = scan.reportedCount, count > active.filter({ !$0.extended }).count {
             scan.problems.append("The car reports \(count) stored code\(count == 1 ? "" : "s") but sent \(active.filter { !$0.extended }.count). Try Read again with the engine off and the ignition on.")
@@ -395,19 +399,90 @@ final class OBDManager {
         return codes.filter { seen.insert($0.code).inserted }
     }
 
-    /// Mode 04. Only call after the user confirmed the safety dialog.
-    @discardableResult
-    func clearCodes() async -> Bool {
-        guard transport != nil else { return false }
+    enum ClearResult: Equatable, Sendable {
+        /// Re-read after clearing found nothing.
+        case cleared
+        /// Some codes came back on the re-read, or a unit refused.
+        case partlyCleared(remaining: [String], notes: [String])
+        /// Nothing was sent, or the car refused everything.
+        case refused(String)
+
+        var message: String {
+            switch self {
+            case .cleared:
+                "Codes cleared and read again: none left. Drive normally for a few days so the car can re-run its self-tests."
+            case .partlyCleared(let remaining, let notes):
+                (remaining.isEmpty ? "" : "Still stored after clearing: \(remaining.joined(separator: ", ")). A fault that is still there comes straight back, so fix its cause first. ")
+                    + notes.joined(separator: " ")
+            case .refused(let reason): reason
+            }
+        }
+
+        var isSuccess: Bool { self == .cleared }
+    }
+
+    /// True when the engine is turning. Cars refuse or ignore a clear while it runs.
+    var engineRunning: Bool { (live.rpm ?? 0) > 250 }
+
+    /// Clears generic codes (mode 04) and each unit's own fault memory (UDS 14 FF FF FF), then reads
+    /// everything again and reports what is left. Only call after the user confirmed the safety dialog.
+    func clearCodes() async -> ClearResult {
+        guard transport != nil else { return .refused("Not connected.") }
+        // Demo Mode simulates an idling engine, so the rule is only enforced on a real car.
+        if engineRunning && !isDemo {
+            return .refused("The engine is running. Switch it off, turn the ignition back on without starting, then clear again.")
+        }
+        let wasPolling = pollTask != nil
+        stopPolling()
+        defer { if wasPolling, transport != nil { startPolling() } }
+        var notes: [String] = []
         do {
             let reply = try await command("04", timeout: .seconds(8))
             try ELM327.checkForError(reply)
-            guard ELM327.lines(reply).contains(where: { $0.hasPrefix("44") }) else { return false }
-            await readCodes()
-            return true
+            let lines = ELM327.lines(reply)
+            if !lines.contains(where: { $0.hasPrefix("44") }) {
+                notes.append(lines.contains { $0.hasPrefix("7F04") }
+                    ? "The engine unit refused the generic clear (\(Self.refusalReason(lines.first { $0.hasPrefix("7F04") } ?? "")))."
+                    : "The car did not confirm the generic clear.")
+            }
         } catch {
-            lastError = (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
-            return false
+            notes.append("Generic clear failed: \(message(error))")
+        }
+
+        // Each unit's own memory needs its own request, sent to that unit.
+        let units = answeringECUs.filter { ELM327.requestHeader(forResponse: $0) != nil }
+        if !units.isEmpty {
+            _ = try? await command("ATH1")
+            for ecu in units {
+                guard let header = ELM327.requestHeader(forResponse: ecu),
+                      (try? await command("ATSH" + header)) != nil,
+                      let reply = try? await command("14FFFFFF", timeout: .seconds(6)) else { continue }
+                let answer = ELM327.canMessages(reply).first { $0.ecu == ecu }?.payload ?? []
+                if answer.first == 0x7F, answer.count >= 3, answer[1] == 0x14 {
+                    notes.append("\(ELM327.moduleName(ecu)) refused to clear its own memory (\(Self.refusalReason(String(format: "7F14%02X", answer[2])))).")
+                }
+            }
+            _ = try? await command("ATSH" + (units.first?.count == 8 ? "18DB33F1" : "7DF"))
+            _ = try? await command("ATH0")
+        }
+
+        await readCodes()
+        let remaining = (activeCodes + pendingCodes).map(\.code)
+        if remaining.isEmpty && notes.isEmpty { return .cleared }
+        if remaining.isEmpty && !notes.isEmpty && codeScan?.isComplete == true { return .cleared }
+        return .partlyCleared(remaining: remaining, notes: notes)
+    }
+
+    /// Plain English for an ISO 14229 negative response code, from a reply such as "7F0422".
+    nonisolated static func refusalReason(_ reply: String) -> String {
+        let code = UInt8(reply.suffix(2), radix: 16) ?? 0
+        switch code {
+        case 0x11, 0x7F: return "not supported by this unit"
+        case 0x12: return "this kind of clear is not supported"
+        case 0x22: return "conditions not correct, often because the engine is running"
+        case 0x31: return "request out of range"
+        case 0x33: return "needs the maker's security access"
+        default: return String(format: "refusal code %02X", code)
         }
     }
 

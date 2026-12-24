@@ -7,7 +7,7 @@ struct FaultsView: View {
     @Environment(OBDManager.self) private var obd
     @AppStorage(AppDefaults.proMode) private var proMode = false
     @State private var confirmClear = false
-    @State private var resultMessage: String?
+    @State private var clearResult: OBDManager.ClearResult?
 
     var body: some View {
         Screen(title: "Faults") {
@@ -16,16 +16,20 @@ struct FaultsView: View {
                     .foregroundStyle(.secondary)
                     .glassCard()
             }
-            section("Active codes", subtitle: "Stored faults that turn on the engine warning light.", codes: obd.activeCodes, id: "activeSection")
-            section("Pending codes", subtitle: "Seen once. They become active if they happen again.", codes: obd.pendingCodes, id: "pendingSection")
+            section("Active codes", subtitle: "Stored emissions faults, the kind that turn on the engine warning light.", codes: obd.activeCodes.filter { !$0.extended }, id: "activeSection")
+            section("Pending codes", subtitle: "Seen once. They become active if they happen again.", codes: obd.pendingCodes.filter { !$0.extended }, id: "pendingSection")
+            let unitMemory = (obd.activeCodes + obd.pendingCodes).filter(\.extended)
+            if !unitMemory.isEmpty {
+                section("In the units' own memory", subtitle: "Stored by the engine or gearbox unit itself. These do not always light the engine warning light.", codes: unitMemory, id: "unitMemorySection")
+            }
             if !obd.permanentCodes.isEmpty {
                 section("Permanent codes", subtitle: "Kept by the car until it confirms the repair on a drive. Clearing does not remove them.", codes: obd.permanentCodes, id: "permanentSection")
             }
             if obd.state.isConnected { CoverageCard(scan: obd.codeScan, reading: obd.isReadingCodes) }
 
-            if let resultMessage {
-                Label(resultMessage, systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(Aegean.good)
+            if let clearResult {
+                Label(clearResult.message, systemImage: clearResult.isSuccess ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(clearResult.isSuccess ? Aegean.good : Aegean.caution)
                     .glassCard()
                     .accessibilityIdentifier("clearResult")
             }
@@ -40,7 +44,9 @@ struct FaultsView: View {
             .disabled(!obd.state.isConnected || (obd.activeCodes.isEmpty && obd.pendingCodes.isEmpty))
             .accessibilityIdentifier("clearCodesButton")
 
-            Text("Clearing erases the codes and their freeze-frame data and resets the readiness monitors. Record the codes first and fix the cause.")
+            Text("Clearing erases the codes and their freeze-frame data and resets the readiness monitors. Record the codes first and fix the cause, or the code comes back. Clear with the engine off and the ignition on.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Text("It only reaches the units listed under What was checked. ABS, airbag, lamp, brake-light and driver-assist messages on your dashboard cannot be cleared from here.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .toolbar {
@@ -51,8 +57,7 @@ struct FaultsView: View {
         .alert("Clear all fault codes?", isPresented: $confirmClear) {
             Button("Clear Codes", role: .destructive) {
                 Task {
-                    let ok = await obd.clearCodes()
-                    resultMessage = ok ? "Codes cleared. Drive normally for a few days so the car can re-run its self-tests." : "The car did not confirm. Try again with the ignition on and the engine off."
+                    clearResult = await obd.clearCodes()
                 }
             }
             .accessibilityIdentifier("confirmClearButton")
@@ -95,10 +100,13 @@ struct DTCRow: View {
         let info = dtc.info
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(DTCLibrary.systemName(for: dtc.code)).font(.caption).foregroundStyle(.secondary)
-                if let module = dtc.module {
-                    Text(dtc.extended ? "From \(module), found in its own fault memory (not a generic OBD-II code)" : "From \(module)")
-                        .font(.caption).foregroundStyle(.secondary)
+                Text(DTCLibrary.systemName(for: dtc.code) + (dtc.module.map { " · from \($0)" } ?? ""))
+                    .font(.caption).foregroundStyle(Aegean.foam.opacity(0.75))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if dtc.extended {
+                    Text("Found in the unit's own fault memory, not by a generic OBD-II request.")
+                        .font(.caption).foregroundStyle(Aegean.foam.opacity(0.75))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Label {
                     Text(info.guidance)

@@ -89,4 +89,29 @@ final class CANCodesTests: XCTestCase {
         obd.disconnect()
         XCTAssertNil(obd.codeScan)
     }
+
+    @MainActor
+    func testGenericClearLeavesUnitMemoryAndIsReported() async throws {
+        let obd = OBDManager()
+        obd.pollInterval = .seconds(60)
+        await obd.startDemo()
+        _ = try await obd.command("04")
+        await obd.readCodes()
+        XCTAssertEqual(obd.activeCodes.map(\.code), ["P2563"])
+        XCTAssertTrue(obd.activeCodes[0].extended)
+        let result = OBDManager.ClearResult.partlyCleared(remaining: ["P2563"], notes: [])
+        XCTAssertTrue(result.message.contains("P2563"))
+        XCTAssertFalse(result.isSuccess)
+        obd.disconnect()
+    }
+
+    func testRefusalReasons() {
+        XCTAssertTrue(OBDManager.refusalReason("7F0422").contains("engine is running"))
+        XCTAssertTrue(OBDManager.refusalReason("7F1433").contains("security"))
+    }
+
+    func testLibraryKnowsCarCodes() {
+        XCTAssertEqual(DTCLibrary.info(for: "P252F").title, "Engine oil level too high")
+        XCTAssertEqual(DTCLibrary.info(for: "P2783").title, "Torque converter temperature too high")
+    }
 }

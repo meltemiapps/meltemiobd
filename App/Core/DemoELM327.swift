@@ -69,6 +69,12 @@ final class DemoELM327 {
         case "03": return codesReply(mode: 0x43, codes: activeCodes)
         case "07": return codesReply(mode: 0x47, codes: pendingCodes)
         case "0A": return codesReply(mode: 0x4A, codes: [])
+        case "14FFFFFF":
+            guard header == "7E0" else { return nil }
+            activeCodes = []
+            pendingCodes = []
+            extendedCodes = []
+            return "54"
         case "1902FF":
             guard header == "7E0" else { return nil }
             var hex = "5902FF"
@@ -108,8 +114,7 @@ final class DemoELM327 {
         case "04":
             activeCodes = []
             pendingCodes = []
-            extendedCodes = []
-            return "44"
+            return "44"     // the generic clear leaves the unit's own memory alone, as real cars do
         default:
             if cmd.hasPrefix("AT") { return "OK" }
             if cmd.hasPrefix("01"), let pid = PID(rawValue: String(cmd.dropFirst(2))) {
