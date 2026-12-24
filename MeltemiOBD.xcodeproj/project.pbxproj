@@ -32,6 +32,7 @@
 		8AF1E73805936D3447AD8A80 /* BLELink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 475475814E2A362EE98DDD33 /* BLELink.swift */; };
 		903052F9280649E0D3E74716 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC37E04A8EF7A359E3171722 /* Theme.swift */; };
 		91EC187C094ADF28D28D8F16 /* MeltemiOBDWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A67C9157FDEDADC877A17CD4 /* MeltemiOBDWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		985B7D3D8C7418F078B3E3D8 /* CANCodesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBF30C94BE3967EBC928ABEF /* CANCodesTests.swift */; };
 		991E2D45553516783A5D5161 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1BCDA21C42C8DC532D1F2BB4 /* Assets.xcassets */; };
 		9DF9370BA3FDC1E9DB2AADD6 /* GuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460BEF8BB90051CC975278C7 /* GuideView.swift */; };
 		A12F9825CBA6046795815AF2 /* OBDTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4771BAFF345E2B56A6FF34 /* OBDTransport.swift */; };
@@ -124,6 +125,7 @@
 		D58DCE6BFEAE3697DAEB07C4 /* PIDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIDTests.swift; sourceTree = "<group>"; };
 		DCA59217E5892CB366F51127 /* LiveData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveData.swift; sourceTree = "<group>"; };
 		E3CACEE8DFAC89FCDAE0E319 /* MeltemiOBDWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeltemiOBDWatchApp.swift; sourceTree = "<group>"; };
+		EBF30C94BE3967EBC928ABEF /* CANCodesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CANCodesTests.swift; sourceTree = "<group>"; };
 		EE5B40E3E8B02422D1B08D14 /* ELM327Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ELM327Tests.swift; sourceTree = "<group>"; };
 		EF4771BAFF345E2B56A6FF34 /* OBDTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDTransport.swift; sourceTree = "<group>"; };
 		F12CAF231B5E03B94056B890 /* WatchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
@@ -157,6 +159,7 @@
 		228D88602A1D4C91E868E039 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				EBF30C94BE3967EBC928ABEF /* CANCodesTests.swift */,
 				9155303D1DED181313C4D48A /* DTCTests.swift */,
 				EE5B40E3E8B02422D1B08D14 /* ELM327Tests.swift */,
 				3E0871D412E18C7D4D60793E /* ExportTests.swift */,
@@ -409,6 +412,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				985B7D3D8C7418F078B3E3D8 /* CANCodesTests.swift in Sources */,
 				5529F617EFD33FE5166929F3 /* DTCTests.swift in Sources */,
 				3EFEC66FA0C04163D8A47791 /* ELM327Tests.swift in Sources */,
 				2B8E1207F6E7C113407895FD /* ExportTests.swift in Sources */,

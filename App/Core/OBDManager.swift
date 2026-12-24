@@ -37,6 +37,9 @@ final class OBDManager {
     private(set) var rawReplies: [String: String] = [:]
     private(set) var activeCodes: [DTC] = []
     private(set) var pendingCodes: [DTC] = []
+    private(set) var permanentCodes: [DTC] = []
+    /// What the last fault check covered. Nil until codes have been read.
+    private(set) var codeScan: CodeScan?
     private(set) var protocolName: String?
     private(set) var adapterVersion: String?
     private(set) var console: [ConsoleEntry] = []
@@ -115,6 +118,10 @@ final class OBDManager {
         state = .idle
         live = LiveData()
         protocolName = nil
+        activeCodes = []
+        pendingCodes = []
+        permanentCodes = []
+        codeScan = nil
     }
 
     private func makeLink() -> BLELink {
@@ -255,15 +262,137 @@ final class OBDManager {
     func readCodes() async {
         guard transport != nil else { return }
         isReadingCodes = true
-        defer { isReadingCodes = false }
+        // Live polling pauses, because the code requests change the adapter's header settings.
+        let wasPolling = pollTask != nil
+        stopPolling()
+        defer {
+            isReadingCodes = false
+            if wasPolling, transport != nil { startPolling() }
+        }
+        let isCAN = (protocolName ?? "").contains("15765") || (protocolName ?? "").contains("CAN")
+        let scan = isCAN ? await readCodesCAN() : await readCodesLegacy()
+        codeScan = scan
+        lastError = scan.problems.first
+    }
+
+    private func message(_ error: Error) -> String {
+        (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
+    }
+
+    /// CAN cars: headers on, so every control unit's answer is read on its own and long answers are joined
+    /// correctly. Reads the warning light, stored, pending and permanent codes, then asks each unit that
+    /// answered for the codes in its own memory (UDS), which also holds faults that do not light the engine lamp.
+    private func readCodesCAN() async -> CodeScan {
+        var scan = CodeScan()
+        var active: [DTC] = [], pending: [DTC] = [], permanent: [DTC] = []
+        var modules: [String] = []
+        func note(_ ecu: String) { if !modules.contains(ecu) { modules.append(ecu) } }
+
+        do { _ = try await command("ATH1") } catch {
+            scan.problems.append("The adapter would not show which unit answered: \(message(error))")
+        }
+
+        // Warning light and code count.
+        if let reply = try? await command("0101", timeout: .seconds(4)) {
+            for msg in ELM327.canMessages(reply) {
+                guard let status = ELM327.monitorStatus(payload: msg.payload) else { continue }
+                note(msg.ecu)
+                scan.milOn = (scan.milOn ?? false) || status.milOn
+                scan.reportedCount = (scan.reportedCount ?? 0) + status.count
+            }
+        }
+
+        for (mode, label) in [(UInt8(0x03), "stored"), (0x07, "pending"), (0x0A, "permanent")] {
+            let cmd = String(format: "%02X", mode)
+            do {
+                let reply = try await command(cmd, timeout: .seconds(5))
+                do { try ELM327.checkForError(reply) } catch ELM327.ReplyError.noData { continue }
+                let messages = ELM327.canMessages(reply)
+                var understood = false
+                for msg in messages {
+                    guard let codes = ELM327.troubleCodes(payload: msg.payload, mode: mode) else { continue }
+                    understood = true
+                    note(msg.ecu)
+                    let module = ELM327.moduleName(msg.ecu)
+                    for code in codes {
+                        switch mode {
+                        case 0x03: active.append(DTC(code: code, status: .active, module: module))
+                        case 0x07: pending.append(DTC(code: code, status: .pending, module: module))
+                        default: permanent.append(DTC(code: code, status: .permanent, module: module))
+                        }
+                    }
+                }
+                // Mode 0A is optional on older cars, so a refusal there is not a problem.
+                if !understood && mode != 0x0A {
+                    scan.problems.append("The \(label) codes reply could not be read: \(ELM327.lines(reply).joined(separator: " "))")
+                }
+            } catch {
+                if mode != 0x0A { scan.problems.append("Could not read \(label) codes: \(message(error))") }
+            }
+        }
+
+        // Each unit's own memory (ISO 14229 ReadDTCInformation, report by status mask).
+        for ecu in modules {
+            guard let header = ELM327.requestHeader(forResponse: ecu) else { continue }
+            guard (try? await command("ATSH" + header)) != nil else { continue }
+            guard let reply = try? await command("1902FF", timeout: .seconds(4)) else { continue }
+            let module = ELM327.moduleName(ecu)
+            for msg in ELM327.canMessages(reply) where msg.ecu == ecu {
+                guard let codes = ELM327.udsCodes(payload: msg.payload) else { continue }
+                if !scan.extendedModules.contains(module) { scan.extendedModules.append(module) }
+                for uds in codes {
+                    let known = (active + pending).contains { $0.code == uds.code }
+                    guard !known else { continue }
+                    let status: DTCStatus = uds.isConfirmed || uds.isFailingNow ? .active : .pending
+                    let dtc = DTC(code: uds.code, status: status, module: module, extended: true)
+                    if status == .active { active.append(dtc) } else { pending.append(dtc) }
+                }
+            }
+        }
+        if !scan.extendedModules.isEmpty || modules.contains(where: { ELM327.requestHeader(forResponse: $0) != nil }) {
+            let functional = modules.first?.count == 8 ? "18DB33F1" : "7DF"
+            _ = try? await command("ATSH" + functional)
+        }
+
+        scan.modules = modules.map(ELM327.moduleName)
+        if let count = scan.reportedCount, count > active.filter({ !$0.extended }).count {
+            scan.problems.append("The car reports \(count) stored code\(count == 1 ? "" : "s") but sent \(active.filter { !$0.extended }.count). Try Read again with the engine off and the ignition on.")
+        }
+        if (try? await command("ATH0")) == nil {
+            scan.problems.append("The adapter did not switch headers back off. Disconnect and connect again.")
+        }
+        activeCodes = dedupe(active)
+        pendingCodes = dedupe(pending)
+        permanentCodes = dedupe(permanent)
+        return scan
+    }
+
+    /// Older protocols (K-line, J1850): headers stay off, as the replies are short and one unit answers.
+    private func readCodesLegacy() async -> CodeScan {
+        var scan = CodeScan()
+        if let reply = try? await command("0101", timeout: .seconds(4)),
+           let bytes = try? ELM327.dataBytes(reply, mode: 0x01, pid: 0x01), let a = bytes.first {
+            scan.milOn = a & 0x80 != 0
+            scan.reportedCount = Int(a & 0x7F)
+        }
         do {
             let stored = try ELM327.troubleCodes(try await command("03", timeout: .seconds(5)), mode: 0x03)
-            let pending = try ELM327.troubleCodes(try await command("07", timeout: .seconds(5)), mode: 0x07)
             activeCodes = stored.map { DTC(code: $0, status: .active) }
+        } catch { scan.problems.append("Could not read stored codes: \(message(error))") }
+        do {
+            let pending = try ELM327.troubleCodes(try await command("07", timeout: .seconds(5)), mode: 0x07)
             pendingCodes = pending.map { DTC(code: $0, status: .pending) }
-        } catch {
-            lastError = (error as? ELM327.ReplyError)?.message ?? error.localizedDescription
+        } catch { scan.problems.append("Could not read pending codes: \(message(error))") }
+        permanentCodes = []
+        if let count = scan.reportedCount, count > activeCodes.count {
+            scan.problems.append("The car reports \(count) stored code\(count == 1 ? "" : "s") but sent \(activeCodes.count).")
         }
+        return scan
+    }
+
+    private func dedupe(_ codes: [DTC]) -> [DTC] {
+        var seen = Set<String>()
+        return codes.filter { seen.insert($0.code).inserted }
     }
 
     /// Mode 04. Only call after the user confirmed the safety dialog.

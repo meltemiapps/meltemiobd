@@ -18,11 +18,17 @@ final class DemoELM327 {
     private(set) var load: Double = 18
     var activeCodes: [String]
     var pendingCodes: [String]
+    /// A fault kept only in the engine unit's own memory (UDS), e.g. one that shows as
+    /// "Engine system service required" on the dashboard without lighting the engine lamp.
+    var extendedCodes: [String]
     private var clock: Double = 0
+    private var headersOn = false
+    private var header = "7DF"
 
-    init(activeCodes: [String] = ["P0301", "P0420"], pendingCodes: [String] = ["P0171"]) {
+    init(activeCodes: [String] = ["P0301", "P0420"], pendingCodes: [String] = ["P0171"], extendedCodes: [String] = ["P2563"]) {
         self.activeCodes = activeCodes
         self.pendingCodes = pendingCodes
+        self.extendedCodes = extendedCodes
     }
 
     /// Advances the simulated engine by `dt` seconds.
@@ -47,17 +53,62 @@ final class DemoELM327 {
     }
 
     private func reply(for cmd: String) -> String {
+        if cmd == "ATH1" || cmd == "ATH0" { headersOn = cmd == "ATH1"; return "OK" }
+        if cmd.hasPrefix("ATSH") { header = String(cmd.dropFirst(4)); return "OK" }
+        if cmd == "ATZ" { headersOn = false; header = "7DF" }
+        guard let payload = payload(for: cmd) else { return plainReply(for: cmd) }
+        return headersOn ? canFrames(payload) : payload
+    }
+
+    /// Engine-unit answers as hex payload, so they can be sent with headers on or off.
+    private func payload(for cmd: String) -> String? {
+        switch cmd {
+        case "0101":
+            let mil = activeCodes.isEmpty ? 0 : 0x80
+            return String(format: "4101%02X076500", mil | activeCodes.count)
+        case "03": return codesReply(mode: 0x43, codes: activeCodes)
+        case "07": return codesReply(mode: 0x47, codes: pendingCodes)
+        case "0A": return codesReply(mode: 0x4A, codes: [])
+        case "1902FF":
+            guard header == "7E0" else { return nil }
+            var hex = "5902FF"
+            for code in activeCodes { if let (a, b) = DTCDecoder.encode(code) { hex += String(format: "%02X%02X0009", a, b) } }
+            for code in pendingCodes { if let (a, b) = DTCDecoder.encode(code) { hex += String(format: "%02X%02X0004", a, b) } }
+            for code in extendedCodes { if let (a, b) = DTCDecoder.encode(code) { hex += String(format: "%02X%02X1C08", a, b) } }
+            return hex
+        default: return nil
+        }
+    }
+
+    /// ISO 15765-2 frames from the engine unit (7E8), as an ELM327 prints them with headers on and spaces off.
+    private func canFrames(_ payloadHex: String) -> String {
+        let bytes = ELM327.bytes(fromHex: payloadHex) ?? []
+        func pad(_ frame: [UInt8]) -> String {
+            "7E8" + (frame + Array(repeating: 0x00, count: max(0, 8 - frame.count))).map { String(format: "%02X", $0) }.joined()
+        }
+        if bytes.count <= 7 { return pad([UInt8(bytes.count)] + bytes) }
+        var frames = [pad([0x10 | UInt8(bytes.count >> 8), UInt8(bytes.count & 0xFF)] + bytes.prefix(6))]
+        var rest = Array(bytes.dropFirst(6))
+        var index: UInt8 = 1
+        while !rest.isEmpty {
+            frames.append(pad([0x20 | index] + rest.prefix(7)))
+            rest = Array(rest.dropFirst(7))
+            index = (index + 1) & 0x0F
+        }
+        return frames.joined(separator: "\r")
+    }
+
+    private func plainReply(for cmd: String) -> String {
         switch cmd {
         case "ATZ", "ATI": return "\r\rELM327 v1.5"
         case "ATRV": return String(format: "%.1fV", voltage)
         case "ATDP": return "AUTO, ISO 15765-4 (CAN 11/500)"
         case "ATDPN": return "A6"
         case "0100": return "4100BE3FA813"
-        case "03": return codesReply(mode: 0x43, codes: activeCodes)
-        case "07": return codesReply(mode: 0x47, codes: pendingCodes)
         case "04":
             activeCodes = []
             pendingCodes = []
+            extendedCodes = []
             return "44"
         default:
             if cmd.hasPrefix("AT") { return "OK" }

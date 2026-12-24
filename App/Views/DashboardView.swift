@@ -145,8 +145,19 @@ struct HealthSummary: View {
             let count = obd.activeCodes.count
             list.append((.caution, count == 1 ? "1 fault code stored" : "\(count) fault codes stored", "Open the Faults tab to see what they mean and what to do."))
         }
-        if list.isEmpty, obd.state.isConnected {
-            list.append((.good, "Everything looks normal", "No stored faults and readings are in the normal range."))
+        if let scan = obd.codeScan {
+            if scan.milOn == true && obd.activeCodes.isEmpty {
+                list.append((.caution, "Engine warning light is on", "The car reports the light but sent no code. Open Faults and tap Read again."))
+            }
+            if !scan.isComplete {
+                list.append((.caution, "Fault check incomplete", scan.problems.first ?? "Some requests failed. Open Faults for details."))
+            }
+        }
+        if obd.state.isConnected, obd.activeCodes.isEmpty, obd.codeScan?.isComplete == true, obd.codeScan?.milOn != true {
+            list.append((.good, "No engine fault codes", "OBD-II reads the engine and emissions units only. ABS, airbag, lighting and driver-assist warnings on your dashboard are not visible to it."))
+        }
+        if obd.state.isConnected, obd.codeScan == nil, !obd.isReadingCodes {
+            list.append((.caution, "Fault codes not read yet", "Open Faults and tap Read again."))
         }
         return list
     }

@@ -18,6 +18,10 @@ struct FaultsView: View {
             }
             section("Active codes", subtitle: "Stored faults that turn on the engine warning light.", codes: obd.activeCodes, id: "activeSection")
             section("Pending codes", subtitle: "Seen once. They become active if they happen again.", codes: obd.pendingCodes, id: "pendingSection")
+            if !obd.permanentCodes.isEmpty {
+                section("Permanent codes", subtitle: "Kept by the car until it confirms the repair on a drive. Clearing does not remove them.", codes: obd.permanentCodes, id: "permanentSection")
+            }
+            if obd.state.isConnected { CoverageCard(scan: obd.codeScan, reading: obd.isReadingCodes) }
 
             if let resultMessage {
                 Label(resultMessage, systemImage: "checkmark.circle.fill")
@@ -68,7 +72,11 @@ struct FaultsView: View {
             }
             Text(subtitle).font(.footnote).foregroundStyle(.secondary)
             if codes.isEmpty {
-                Label("None", systemImage: "checkmark.circle").foregroundStyle(Aegean.good)
+                if obd.codeScan == nil {
+                    Label(obd.isReadingCodes ? "Reading…" : "Not read yet", systemImage: "questionmark.circle").foregroundStyle(.secondary)
+                } else {
+                    Label("None", systemImage: "checkmark.circle").foregroundStyle(Aegean.good)
+                }
             }
             ForEach(codes) { dtc in DTCRow(dtc: dtc, pro: proMode) }
         }
@@ -88,6 +96,10 @@ struct DTCRow: View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(DTCLibrary.systemName(for: dtc.code)).font(.caption).foregroundStyle(.secondary)
+                if let module = dtc.module {
+                    Text(dtc.extended ? "From \(module), found in its own fault memory (not a generic OBD-II code)" : "From \(module)")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Label {
                     Text(info.guidance)
                 } icon: {
@@ -95,7 +107,7 @@ struct DTCRow: View {
                 }
                 .font(.subheadline)
                 if pro, let bytes = DTCDecoder.encode(dtc.code) {
-                    Text(String(format: "Raw bytes: %02X %02X · mode %@", bytes.0, bytes.1, dtc.status == .active ? "03" : "07"))
+                    Text(String(format: "Raw bytes: %02X %02X · mode %@", bytes.0, bytes.1, dtc.extended ? "19 02" : dtc.status == .active ? "03" : dtc.status == .pending ? "07" : "0A"))
                         .font(.caption.monospaced()).foregroundStyle(.secondary)
                 }
             }
@@ -112,5 +124,44 @@ struct DTCRow: View {
         .padding(12)
         .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityIdentifier("dtc.\(dtc.code)")
+    }
+}
+
+/// Says what the fault check covered, so an empty list is never read as "the whole car is fine".
+struct CoverageCard: View {
+    let scan: CodeScan?
+    let reading: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("What was checked").font(.headline)
+            if let scan {
+                if scan.modules.isEmpty {
+                    Label("No control unit answered the code requests.", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(Aegean.caution)
+                } else {
+                    Label("Answered: " + scan.modules.joined(separator: ", "), systemImage: "cpu")
+                }
+                if let mil = scan.milOn {
+                    Label(mil ? "Engine warning light: on" : "Engine warning light: off",
+                          systemImage: mil ? "exclamationmark.triangle.fill" : "checkmark.circle")
+                        .foregroundStyle(mil ? Aegean.caution : Aegean.good)
+                }
+                if !scan.extendedModules.isEmpty {
+                    Label("Own fault memory also read: " + scan.extendedModules.joined(separator: ", "), systemImage: "memorychip")
+                }
+                ForEach(scan.problems, id: \.self) { problem in
+                    Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Aegean.caution)
+                }
+                Text("Generic OBD-II reaches the engine and emissions units. ABS and stability control, airbags, lights, seat belts and driver-assist systems keep their faults in their own units, which need the maker's diagnostic protocol. If your dashboard shows a warning that is not listed here, trust the dashboard and have it checked.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            } else {
+                Text(reading ? "Reading the car…" : "Not read yet. Tap Read again.").foregroundStyle(.secondary)
+            }
+        }
+        .font(.subheadline)
+        .glassCard()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("coverageCard")
     }
 }

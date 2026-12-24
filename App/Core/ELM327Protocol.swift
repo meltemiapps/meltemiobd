@@ -138,4 +138,120 @@ enum ELM327 {
         let text = lines(raw).last ?? ""
         return text.hasPrefix("AUTO, ") ? String(text.dropFirst(6)) : text
     }
+
+    // MARK: CAN with headers on (ATH1)
+
+    /// One complete message from one control unit, after ISO 15765-2 frames are joined.
+    struct ECUMessage: Equatable, Sendable {
+        /// The CAN identifier the unit answered from, e.g. "7E8" or "18DAF110".
+        let ecu: String
+        let payload: [UInt8]
+    }
+
+    /// Splits a CAN reply read with headers on into one message per control unit.
+    /// Single frames, first frames and consecutive frames are joined per sender, so two units
+    /// answering at once, or one long multi-frame answer, are never mixed up.
+    /// Lines that are not frames (NO DATA, errors, echoes) are skipped.
+    static func canMessages(_ raw: String) -> [ECUMessage] {
+        var order: [String] = []
+        var buffers: [String: (expected: Int, data: [UInt8])] = [:]
+        var done: [String: [[UInt8]]] = [:]
+        for line in lines(raw) {
+            let compact = line.filter { !$0.isWhitespace }
+            // 11-bit identifiers take 3 hex digits, so the line has an odd length; 29-bit take 8.
+            let idLength = compact.count.isMultiple(of: 2) ? 8 : 3
+            guard compact.count > idLength + 2,
+                  compact.allSatisfy(\.isHexDigit),
+                  let frame = bytes(fromHex: String(compact.dropFirst(idLength))), let pci = frame.first
+            else { continue }
+            let ecu = String(compact.prefix(idLength))
+            if !order.contains(ecu) { order.append(ecu) }
+            switch pci >> 4 {
+            case 0x0:                                   // single frame
+                let length = Int(pci & 0x0F)
+                guard length > 0, frame.count > length else { continue }
+                done[ecu, default: []].append(Array(frame[1...length]))
+            case 0x1:                                   // first frame
+                guard frame.count >= 2 else { continue }
+                let length = Int(pci & 0x0F) << 8 | Int(frame[1])
+                buffers[ecu] = (length, Array(frame.dropFirst(2)))
+            case 0x2:                                   // consecutive frame
+                guard var buffer = buffers[ecu] else { continue }
+                buffer.data += frame.dropFirst()
+                if buffer.data.count >= buffer.expected {
+                    done[ecu, default: []].append(Array(buffer.data.prefix(buffer.expected)))
+                    buffers[ecu] = nil
+                } else {
+                    buffers[ecu] = buffer
+                }
+            default: continue                           // flow control or unknown
+            }
+        }
+        // A multi-frame answer that was cut short is still returned, so its codes are not lost.
+        for (ecu, buffer) in buffers where !buffer.data.isEmpty { done[ecu, default: []].append(buffer.data) }
+        return order.flatMap { ecu in (done[ecu] ?? []).map { ECUMessage(ecu: ecu, payload: $0) } }
+    }
+
+    /// Codes in one mode 03, 07 or 0A CAN message: mode byte, count, then two bytes per code.
+    static func troubleCodes(payload: [UInt8], mode: UInt8) -> [String]? {
+        guard payload.first == 0x40 + mode else { return nil }
+        let rest = Array(payload.dropFirst(2))
+        let count = payload.count > 1 ? Int(payload[1]) : 0
+        var codes: [String] = []
+        for pair in stride(from: 0, to: min(rest.count, count * 2) - 1, by: 2) {
+            if let code = DTCDecoder.decode(rest[pair], rest[pair + 1]), !codes.contains(code) { codes.append(code) }
+        }
+        return codes
+    }
+
+    /// Engine warning light and stored-code count from a mode 01 PID 01 message.
+    static func monitorStatus(payload: [UInt8]) -> (milOn: Bool, count: Int)? {
+        guard payload.count >= 3, payload[0] == 0x41, payload[1] == 0x01 else { return nil }
+        return (payload[2] & 0x80 != 0, Int(payload[2] & 0x7F))
+    }
+
+    /// One code from a UDS ReadDTCInformation reply.
+    struct UDSCode: Equatable, Sendable {
+        let code: String
+        /// ISO 14229 failure type byte, e.g. 0x1A.
+        let failureType: UInt8
+        let status: UInt8
+        var isConfirmed: Bool { status & 0x08 != 0 }
+        var isPending: Bool { status & 0x04 != 0 }
+        var isFailingNow: Bool { status & 0x01 != 0 }
+    }
+
+    /// Answer to a UDS request: the codes, or nil when the unit refused (negative response 7F).
+    static func udsCodes(payload: [UInt8]) -> [UDSCode]? {
+        guard payload.count >= 3, payload[0] == 0x59, payload[1] == 0x02 else { return nil }
+        let rest = Array(payload.dropFirst(3))
+        var codes: [UDSCode] = []
+        for start in stride(from: 0, to: rest.count - 3, by: 4) {
+            let status = rest[start + 3]
+            guard status & 0x0D != 0, let code = DTCDecoder.decode(rest[start], rest[start + 1]) else { continue }
+            codes.append(UDSCode(code: code, failureType: rest[start + 2], status: status))
+        }
+        return codes
+    }
+
+    /// The request header that reaches the unit which answered from `ecu`, for physical addressing.
+    static func requestHeader(forResponse ecu: String) -> String? {
+        if ecu.count == 3, let id = UInt16(ecu, radix: 16), (0x7E8...0x7EF).contains(id) {
+            return String(format: "%03X", id - 8)
+        }
+        if ecu.count == 8, ecu.hasPrefix("18DAF1") { return "18DA" + ecu.suffix(2) + "F1" }
+        return nil
+    }
+
+    /// A plain name for the unit, e.g. "Engine (7E8)".
+    static func moduleName(_ ecu: String) -> String {
+        let suffix = ecu.count == 8 ? String(ecu.suffix(2)) : ecu
+        let name: String
+        switch suffix {
+        case "7E8", "10": name = "Engine"
+        case "7E9", "18": name = "Transmission"
+        default: name = "Control unit"
+        }
+        return "\(name) (\(ecu))"
+    }
 }

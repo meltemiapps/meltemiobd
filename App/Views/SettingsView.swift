@@ -86,7 +86,7 @@ struct SettingsView: View {
     private func prepareReport() {
         let report = DiagnosticReport.make(
             source: obd.sourceName, protocolName: obd.protocolName, adapterVersion: obd.adapterVersion,
-            metric: metric, live: obd.live, active: obd.activeCodes, pending: obd.pendingCodes, reminders: reminders.sorted
+            metric: metric, live: obd.live, active: obd.activeCodes, pending: obd.pendingCodes, permanent: obd.permanentCodes, scan: obd.codeScan, reminders: reminders.sorted
         )
         do {
             reportURL = try report.writeTemporaryFile()

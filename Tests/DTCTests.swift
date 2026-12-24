@@ -56,7 +56,7 @@ final class DTCTests: XCTestCase {
         await obd.startDemo()
         XCTAssertTrue(obd.state.isConnected)
         XCTAssertEqual(obd.protocolName, "ISO 15765-4 (CAN 11/500)")
-        XCTAssertEqual(obd.activeCodes.map(\.code), ["P0301", "P0420"])
+        XCTAssertEqual(obd.activeCodes.map(\.code), ["P0301", "P0420", "P2563"])
         XCTAssertEqual(obd.pendingCodes.map(\.code), ["P0171"])
         await obd.pollOnce()
         XCTAssertNotNil(obd.live.rpm)

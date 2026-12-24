@@ -24,14 +24,40 @@ enum DTCDecoder {
 }
 
 enum DTCStatus: String, Codable, Sendable {
-    case active, pending
+    /// Stored (mode 03, or confirmed in the unit's own memory).
+    case active
+    /// Seen once (mode 07).
+    case pending
+    /// Kept by the car until it proves the repair (mode 0A). Cannot be cleared by a scan tool.
+    case permanent
 }
 
 struct DTC: Codable, Hashable, Identifiable, Sendable {
     let code: String
     let status: DTCStatus
-    var id: String { status.rawValue + code }
+    /// The control unit that reported it, e.g. "Engine (7E8)", when known.
+    var module: String? = nil
+    /// True when it was found only by the unit's extended (UDS) memory, not by generic OBD-II.
+    var extended: Bool = false
+    var id: String { status.rawValue + code + (module ?? "") }
     var info: DTCInfo { DTCLibrary.info(for: code) }
+}
+
+/// What the last fault check covered and what went wrong, so the app never calls a partial check "normal".
+struct CodeScan: Equatable, Sendable {
+    var date = Date()
+    /// Control units that answered, e.g. ["Engine (7E8)", "Transmission (7E9)"].
+    var modules: [String] = []
+    /// Engine warning light, from mode 01 PID 01. Nil when the car did not say.
+    var milOn: Bool?
+    /// Number of stored emissions codes the car reports in PID 01.
+    var reportedCount: Int?
+    /// Units that also answered the extended (UDS) code request.
+    var extendedModules: [String] = []
+    /// Steps that failed, in plain English.
+    var problems: [String] = []
+
+    var isComplete: Bool { problems.isEmpty }
 }
 
 enum Severity: String, Codable, Sendable, CaseIterable {
