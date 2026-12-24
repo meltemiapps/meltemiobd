@@ -1,10 +1,13 @@
+SCREEN RECORDING
+Attached: recorded on a physical iPhone (latest iOS) connected to a real car through a Bluetooth LE ELM327 adapter, starting on the app's Dashboard with live data. It shows live readings, the ELM327 console, fault codes found in the engine and gearbox units, reminders, the guide and settings. It was recorded with earlier TestFlight builds of 1.0.0; this build (5) uses the same screens and adds a re-check after clearing codes.
+
 1. PURPOSE AND AUDIENCE
 MeltemiOBD is a free, open-source (GNU GPLv3) car diagnostics app for anyone from beginners to mechanics. With a Bluetooth LE OBD-II adapter plugged into a car, it reads and clears engine fault codes and shows live data. It also keeps maintenance reminders (MOT, service, oil and more) and has a guide to adapters, kit, safe use and OBD-II theory.
 
 2. HOW TO TEST WITHOUT AN ADAPTER
 No account or sign-in is needed. On the Dashboard, tap "Try Demo" (or turn on Demo Mode in Settings). Demo Mode simulates a car, so every screen works without hardware.
 1. Dashboard: live gauges from the demo car. Move the Demo throttle slider. Switch Beginner/Pro at the top; Pro shows the protocol and a command console.
-2. Faults: two active codes and one pending code. Tap one for its meaning. "Clear Codes" asks for confirmation and clears them in the demo car.
+2. Faults: active, pending and unit-memory codes, plus a "What was checked" card. Tap one for its meaning. "Clear Codes" asks for confirmation, clears the codes, reads them again and lists any that remain. On a real car it refuses while the engine is running.
 3. Reminders: tap + to add one, then Save. The app asks for notification permission the first time. Alarms are local notifications.
 4. Guide: adapters, kit, locations and conditions, theory.
 5. Settings: Demo Mode switch, Bluetooth scan for a real adapter, export of a diagnostic report, privacy policy, support, source code and licence.
