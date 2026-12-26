@@ -1,6 +1,6 @@
 # MeltemiOBD
 
-**Coming soon to the App Store.** Website: [meltemiapps.co.uk/meltemiobd](https://meltemiapps.co.uk/meltemiobd/)
+**On the [App Store](https://apps.apple.com/app/id6850050093).** Website: [meltemiapps.co.uk/meltemiobd](https://meltemiapps.co.uk/meltemiobd/)
 
 OBD-II diagnostics for iPhone, iPad and Apple Watch, by Meltemi Apps Ltd (https://www.meltemiapps.co.uk).
 Free software under the GNU GPL v3 or later (`LICENSE`, plus the App Store permission in `COPYING.APPSTORE.md`).
